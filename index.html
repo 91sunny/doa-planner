@@ -360,11 +360,21 @@ const putDay=k=>put('days/'+k,S.days[k]);
 const putHam=()=>put('meta/hamster',S.ham);
 const putSet=()=>put('meta/settings',S.set);
 const putCurr=()=>put('meta/curr',S.curr);
+function mergeUp(D){let n=0;const L={days:S.days,books:S.books,workbooks:S.wbs,units:S.units};
+ for(const col of ['days','books','workbooks','units']){D[col]=D[col]||{};for(const [id,v] of Object.entries(L[col]||{})){const r=D[col][id];
+  if(!r){D[col][id]=v;put(col+'/'+id,v);n++}
+  else if(col==='days'){const s0={...(r.s||{})};let ch=false;for(const k in (v.s||{}))if(v.s[k]&&!s0[k]){s0[k]=true;ch=true}const m2={...r,s:s0};if(!r.mood&&v.mood){m2.mood=v.mood;m2.note=v.note;ch=true}if(ch){D[col][id]=m2;put(col+'/'+id,m2);n++}}
+  else if(col==='workbooks'&&(v.done||0)>(r.done||0)){D[col][id]=v;put(col+'/'+id,v);n++}}}
+ const m=D.meta=D.meta||{},ms=m.settings||{};
+ if(!(ms.sched||[]).length&&(S.set?.sched||[]).length){m.settings={...ms,...S.set};put('meta/settings',m.settings);n++}
+ if(!(m.hamster&&m.hamster.name)&&S.ham&&S.ham.name){m.hamster=S.ham;put('meta/hamster',S.ham);n++}
+ else if(m.hamster&&S.ham&&(S.ham.total||0)>(m.hamster.total||0)){m.hamster=S.ham;put('meta/hamster',S.ham);n++}
+ return n}
 async function pull(){if(!online()||pending>0)return;
- try{const j=await api({a:'load'});if(pending>0)return;const D=j.data||{};
+ try{const j=await api({a:'load'});if(pending>0)return;const D=j.data||{};let MG=0;try{MG=S.merge||!localStorage.getItem('doa-merged-'+key)}catch(_){MG=S.merge}if(MG)MG=mergeUp(D);
   S.days=D.days||{};S.books=D.books||{};Object.entries(D.workbooks||{}).forEach(([id,w])=>{if(fixWb(w))setTimeout(()=>put('workbooks/'+id,w),0)});S.units=D.units||{};fixUnits();S.curr=(D.meta||{}).curr||{};S.wbs=D.workbooks||{};const m=D.meta||{};
   S.ham=normHam(m.hamster||{});S.set={...defSet(),...(m.settings||{}),sched:(m.settings||{}).sched||[],events:(m.settings||{}).events||[],play:{...defPlay(),...((m.settings||{}).play||{})},tasks:{...defSet().tasks,...((m.settings||{}).tasks||{})}};
-  S.mode='sync';S.metaOK=true;saveLocal();render()}
+  S.mode='sync';S.metaOK=true;S.merge=false;try{localStorage.setItem('doa-merged-'+key,'1')}catch(_){}saveLocal();render();if(MG)toast(`이 기기의 기록 ${MG}개를 가족 기록에 합쳤어요`)}
  catch(e){if(e.code==='key'){try{localStorage.removeItem(KK)}catch(_){}key='';askKey(true)}else{S.mode='offline';render()}}}
 function askKey(wrong){dialog(`<div class="big">🔑</div><h2>가족 코드를 넣어 주세요</h2><p class="sub">${wrong?'코드가 맞지 않아요. 다시 넣어 주세요.':'엄마가 정한 코드예요. 이 기기에서 한 번만 넣으면 돼요.'}</p><input id="fkey" autocomplete="off" style="text-align:center;font-size:20px;margin:6px 0 14px"><button class="btn" data-a="setkey">확인</button><p style="margin-top:12px"><button class="x" data-a="nokey">코드 없이 이 기기에만 저장하기</button></p>`)}
 
@@ -791,6 +801,7 @@ function vMom(){if(!S.mom)return `<section class="card" style="text-align:center
  ${(()=>{const P={...defPlay(),...(S.set.play||{})},u=playInfo(),row=(k,t,v,unit)=>`<div class="prow"><span>${t}</span><div class="pst"><button data-a="playset" data-v="${k}|-1" aria-label="줄이기">−</button><b>${v}${unit}</b><button data-a="playset" data-v="${k}|1" aria-label="늘리기">+</button></div></div>`;
   return row('wd','평일 · 공부 몇 개 하면',P.wd,'개')+row('we','주말 · 공부 몇 개 하면',P.we,'개')+row('sm','공부하면 놀이 시간',P.sm,'분')+row('cm','학원 일정 다 하면',P.cm,'분')+
   `<div class="info" style="margin-top:10px">오늘: 번 시간 ${u.earned}분 · 남은 시간 ${mmss(u.remain)}</div><div class="row" style="margin-top:10px"><button class="btn sm ghost" data-a="bonusg">🎁 오늘 10분 더 주기</button></div>`})()}</section>
+ <section class="card"><h2>☁️ 가족 기록 연결</h2>${S.mode==='sync'?`<p style="margin:0 0 10px">✅ 구글 시트와 연결돼 있어요. 가족 코드를 넣은 기기는 모두 같은 기록을 봐요.</p>`:`<p style="margin:0 0 10px">⚠️ 지금은 이 기기에만 저장되고 있어요.</p>`}<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="enterkey">🔑 가족 코드 ${S.mode==='sync'?'다시 ':''}넣기</button>${S.mode==='sync'?`<button class="btn sm ghost" data-a="resync">🔄 지금 불러오기</button>`:''}</div><p class="sub" style="margin:8px 0 0;font-size:13px">가족 코드를 넣으면 이 기기에 있던 기록도 함께 합쳐져요.</p></section>
  <section class="card"><h2>🔤 이번 주 파닉스 단어</h2><p class="sub" style="margin:-6px 0 8px">학원에서 배운 단어를 쉼표로 넣어 주세요. 오늘 화면에서 눌러 들을 수 있고, 놀이터 영어 게임에도 나와요.</p><textarea id="m-words" rows="2" style="width:100%" placeholder="예: ship, shop, fish, chin, chop">${esc(phIdx()>=0?phWords().join(', '):(S.set.words||''))}</textarea>${phIdx()>=0?`<div class="tip" style="margin-top:8px">🔁 매주 월요일 다음 단계로 자동으로 바뀌어요. 이번 주: <b>${esc(PH_SETS[phIdx()][0])}</b> <button class="btn sm ghost" data-a="phauto" data-v="off">자동 끄기</button></div>`:`<button class="btn sm ghost" style="margin-top:8px" data-a="phauto" data-v="on">🔁 단모음부터 매주 자동으로 바꾸기</button>`}<p class="sub" style="margin:8px 0 6px;font-size:13px">단계를 직접 고르려면 누르고 저장해 주세요 (자동은 꺼져요)</p><div class="phs">${PH_SETS.map((x,i)=>`<button data-a="phset" data-v="${i}">${esc(x[0])}</button>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-a="savewords">저장</button></div></section>
  <section class="card"><h2>요일별 오늘 할 일</h2><p class="sub" style="margin:-6px 0 8px">공부 버튼 아래에 작게 보여요. '쉬는 날'로 적은 과목은 놀이터 개수에서 빠져요</p><div class="wdt">${[1,2,3,4,5,6,0].map(n=>`<button class="${(S.mWd??new Date().getDay())===n?'on':''}" data-a="mwd" data-v="${n}">${'일월화수목금토'[n]}</button>`).join('')}</div>${!S.set.wtasks?`<button class="btn sm pink" data-a="preset4" style="margin:8px 0">📋 추천 요일 계획 넣기</button>`:''}${SUBJ.map(s=>`<label class="l" for="m-t-${s.k}">${s.e} ${s.n}</label><input id="m-t-${s.k}" maxlength="24" value="${esc(taskOf(s.k,S.mWd??new Date().getDay()))}" placeholder="${{read:'예: 그림책 1권',kor:'예: 받아쓰기 연습',math:'예: 익힘책 2쪽',eng:'예: 단어 5개 듣기'}[s.k]}">`).join('')}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn sm" data-a="savetasks">저장</button></div></section>
  <section class="card"><h2>학원·일정</h2><p class="sub" style="margin:-6px 0 8px">요일을 고르면 그 요일마다 오늘 화면에 보여요. 학교는 보여 주기만 하고, 학원만 체크해요</p>
@@ -932,7 +943,8 @@ const A={
   toast('찾고 있어요…');try{const j=await api({a:'book',q});S.bs=j.items||[];S.bsPick=null;const keep=q;render(true);$('w-name').value=keep}catch(e){toast(e.code==='nokey'?'알라딘 키가 아직 없어요 (엄마 설정 필요)':'찾기가 안 됐어요. 잠시 뒤 다시 해 주세요')}},
  async bpick(v){const i=+v,b=S.bs?.[i];if(!b)return;S.bsPick=i;const subj=$('w-subj').value;render(true);$('w-name').value=b.title;$('w-subj').value=subj;
   try{const j=await api({a:'toc',isbn:b.isbn13});const t=(j.toc||[]);if(t.length){$('w-toc').value=t.join('\n');$('w-unit').value='단원';$('w-total').value=t.length;$('w-per').value=1;toast(`목차 ${t.length}개를 가져왔어요`)}else toast('이 책은 목차 정보가 없어요. 직접 적어도 돼요')}catch(e){toast('목차를 못 가져왔어요. 직접 적어도 돼요')}},
- setkey(){const v=$('fkey').value.trim();if(!v)return;key=v;try{localStorage.setItem(KK,v)}catch(e){}closeDlg();S.mode='loading';render();pull()},
+ setkey(){const v=$('fkey').value.trim();if(!v)return;key=v;S.merge=true;try{localStorage.setItem(KK,v)}catch(e){}closeDlg();S.mode='loading';render();pull()},
+ resync(){S.mode='loading';render(true);pull().then(()=>toast('가족 기록을 불러왔어요'))},
  nokey(){closeDlg();S.mode='local';render()},
  enterkey(){askKey()},
  giveseed(v,ev){addSeeds(5,ev);toast('해바라기씨 5개를 선물했어요');render(true)}
