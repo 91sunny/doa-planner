@@ -347,6 +347,7 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const API_URL='https://script.google.com/macros/s/AKfycbwmbwFMnHhvnuohS1d1rFZlGxsNdIErCLmczeMTnY_7Po8gTbogLuPFY-UAhT1lKFXV/exec';
 const KK='doa-family-key';
 let key='';try{key=localStorage.getItem(KK)||''}catch(e){}
+let keyFromLink=false;try{const m=/[#&]k=([^&]+)/.exec(location.hash||'');if(m){const v=decodeURIComponent(m[1]).trim();if(v){key=v;keyFromLink=true;try{localStorage.setItem(KK,v)}catch(_){}}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
 let pending=0;const q={};
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({units:S.units,curr:S.curr,days:S.days,books:S.books,wbs:S.wbs,ham:S.ham,set:S.set}))}catch(e){}}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){Object.assign(S,{units:d.units||{},curr:d.curr||{},days:d.days||{},books:d.books||{},wbs:d.wbs||{},ham:normHam(d.ham||{}),set:{...defSet(),...d.set}})}}catch(e){}}
