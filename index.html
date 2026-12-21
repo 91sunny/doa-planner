@@ -224,7 +224,7 @@ img.cover{object-fit:cover;background:var(--soft)}
 .bk{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:2px dashed var(--line)}
 .bk:first-of-type{border-top:0}
 .bk .nm{flex:1;font-family:Jua;font-size:18px}
-.sb.rest{opacity:.55}.wdt{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wdt button{border:0;border-radius:12px;padding:8px 0;background:var(--bg2,#EAF4FC);font-family:Jua;font-size:16px;color:inherit}.wdt button.on{background:#8EC5EE;color:#fff}
+.sb.rest{opacity:.55}.wdt{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wdt button{border:0;border-radius:12px;padding:8px 0;background:var(--bg2,#EAF4FC);font-family:Jua;font-size:16px;color:inherit}.rgt{margin-bottom:10px;gap:6px;grid-template-columns:repeat(6,1fr)}.rgt button{font-size:15px;padding:9px 0}.wdt button.on{background:#8EC5EE;color:#fff}
 .bk .mid{flex:1;min-width:0}.bk .mid .nm{flex:none}.bkl{margin-top:4px;font-size:14px;color:var(--ink2,#556);line-height:1.4}
 .stars{display:flex;justify-content:center;gap:6px;margin-top:8px}.stars button{font-size:28px;background:none;border:0;filter:grayscale(1) opacity(.4);cursor:pointer}.stars button.on{filter:none}
 .cnt{display:flex;align-items:baseline;gap:6px}
@@ -682,7 +682,9 @@ function vStudy(){
  <section class="card"><h2>${SC.eng.e} 영어</h2><p class="sub" style="margin:0">영어 교과서는 3학년부터 나와요. 지금은 집에서 단어 듣기, 영어 그림책처럼 재미있게 해요. 오늘 화면의 영어 버튼으로 체크해요.</p></section>
  <p class="note">처음 '했어요'로 바꾸면 🌻 1개, '잘해요'면 🌻 1개 더</p>`}
 function bookState(t){const b=Object.values(S.books).find(x=>x.title===t);return b?b.status:null}
-function vRec(){return REC.map((gr,gi)=>{const n=gr.b.filter(([t])=>bookState(t)==='done').length;return `<details class="card rg" ${gi===0?'open':''}><summary><span class="j">${esc(gr.g)}</span><span class="sub">${n}/${gr.b.length}권</span></summary>${gr.n?`<p class="sub" style="margin:8px 0 2px">${esc(gr.n)}</p>`:''}<div style="margin-top:6px">${gr.b.map(([t,a])=>{const st=bookState(t);return `<div class="rb"><span style="font-size:24px">${st==='done'?'📗':'📘'}</span><div class="mid"><div class="nm">${esc(t)}</div><div class="sub" style="font-size:13px">${esc(a)}</div></div>${st==='done'?'<span class="done-b">다 읽었어요</span>':st?'<span class="sub">읽을 책에 있어요</span>':`<button class="btn sm" data-a="recadd" data-v="${esc(t)}">읽을래요</button>`}</div>`}).join('')}</div></details>`}).join('')+'<p class="note">교과서 수록도서는 2022 개정 교육과정 기준이에요. 같은 책을 학교마다 다른 학기에 읽기도 해요.</p>'}
+function recGrade(g){const m=/^(\d)학년/.exec(g);return m?[+m[1]]:[1,2]}
+function vRec(){const G=S.recG||1;const tabs=`<div class="wdt rgt">${[1,2,3,4,5,6].map(n=>`<button class="${G===n?'on':''}" data-a="recg" data-v="${n}">${n}학년</button>`).join('')}</div>`;
+ return tabs+REC.filter(gr=>recGrade(gr.g).includes(G)).map((gr,i)=>[gr,i]).sort((x,y)=>{const k=g=>(recGrade(g.g).length>1?9:0)+(G===1?(/2학기/.test(g.g)?0:1):(/2학기/.test(g.g)?1:0));return k(x[0])-k(y[0])||x[1]-y[1]}).map(x=>x[0]).map((gr,gi)=>{const n=gr.b.filter(([t])=>bookState(t)==='done').length;return `<details class="card rg" ${gi===0?'open':''}><summary><span class="j">${esc(gr.g)}</span><span class="sub">${n}/${gr.b.length}권</span></summary>${gr.n?`<p class="sub" style="margin:8px 0 2px">${esc(gr.n)}</p>`:''}<div style="margin-top:6px">${gr.b.map(([t,a])=>{const st=bookState(t);return `<div class="rb"><span style="font-size:24px">${st==='done'?'📗':'📘'}</span><div class="mid"><div class="nm">${esc(t)}</div><div class="sub" style="font-size:13px">${esc(a)}</div></div>${st==='done'?'<span class="done-b">다 읽었어요</span>':st?'<span class="sub">읽을 책에 있어요</span>':`<button class="btn sm" data-a="recadd" data-v="${esc(t)}">읽을래요</button>`}</div>`}).join('')}</div></details>`}).join('')+'<p class="note">교과서 수록도서는 2022 개정 교육과정 기준이에요. 같은 책을 학교마다 다른 학기에 읽기도 해요.</p>'}
 function vShelf(){const ws=Object.entries(S.wbs).sort((a,b)=>((a[1].done||0)>=a[1].total)-((b[1].done||0)>=b[1].total));const bk=Object.entries(S.books);const want=bk.filter(([,b])=>b.status!=='done'),done=bk.filter(([,b])=>b.status==='done').sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||''));
  const seg=`<div class="seg seg3"><button class="${S.shelf==='wb'?'on':''}" data-a="shelf" data-v="wb">📚 문제집</button><button class="${S.shelf==='bk'?'on':''}" data-a="shelf" data-v="bk">📖 읽은 책</button><button class="${S.shelf==='rec'?'on':''}" data-a="shelf" data-v="rec">⭐ 추천 책</button></div>`;
  if(S.shelf==='rec')return seg+vRec();
@@ -814,6 +816,7 @@ const A={
  savemsg(){S.set.msg=$('m-msg').value.trim();putSet();toast('저장했어요');render(true)},
  savetasks(){const wd=S.mWd??new Date().getDay();S.set.wtasks=S.set.wtasks||{};S.set.wtasks[wd]=Object.fromEntries(SUBJ.map(s=>[s.k,$('m-t-'+s.k).value.trim()]));putSet();toast(`${'일월화수목금토'[wd]}요일 할 일을 저장했어요`);render(true)},
  mwd(v){S.mWd=+v;render(true)},
+ recg(v){S.recG=+v;render(true)},
  preset4(){S.set.wtasks=DOA_PLAN();putSet();toast('요일 계획을 넣었어요');render(true)},
  addwb(){const name=$('w-name').value.trim(),toc=$('w-toc').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,120),unit=$('w-unit').value;let total=parseInt($('w-total').value,10),per=parseInt($('w-per').value,10)||1;
   if(unit==='단원'&&toc.length)total=toc.length;if(!name){toast('문제집 이름을 적어 주세요');return}if(!(total>0))total=0;
