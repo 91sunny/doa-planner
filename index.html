@@ -224,7 +224,7 @@ img.cover{object-fit:cover;background:var(--soft)}
 .bk{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:2px dashed var(--line)}
 .bk:first-of-type{border-top:0}
 .bk .nm{flex:1;font-family:Jua;font-size:18px}
-.sb.rest{opacity:.55}.wdt{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wdt button{border:0;border-radius:12px;padding:8px 0;background:var(--bg2,#EAF4FC);font-family:Jua;font-size:16px;color:inherit}.wbmore{margin-top:8px}.wbmore summary{cursor:pointer;color:#6B7A90;font-size:14px;padding:8px 0}.tip{background:#F1EDFC;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}.phs{display:flex;flex-wrap:wrap;gap:6px}.phs button{border:0;border-radius:12px;padding:7px 10px;background:#EEE8FB;font-size:13px;color:#3A4A5E}.phw{display:flex;flex-wrap:wrap;gap:8px}.phw button{border:0;border-radius:14px;padding:10px 14px;background:#DCD3F7;font-family:Jua;font-size:20px;color:#3A4A5E}.sj{font-family:inherit;font-size:13px;color:#6B9BC8;white-space:nowrap}.rgt{margin-bottom:10px;gap:6px;grid-template-columns:repeat(6,1fr)}.rgt button{font-size:15px;padding:9px 0}.wdt button.on{background:#8EC5EE;color:#fff}
+.sb.rest{opacity:.55}.wdt{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wdt button{border:0;border-radius:12px;padding:8px 0;background:var(--bg2,#EAF4FC);font-family:Jua;font-size:16px;color:inherit}.twb{margin-top:18px}.twh{font-family:Jua;font-size:18px;margin-bottom:2px}.wbmore{margin-top:8px}.wbmore summary{cursor:pointer;color:#6B7A90;font-size:14px;padding:8px 0}.tip{background:#F1EDFC;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}.phs{display:flex;flex-wrap:wrap;gap:6px}.phs button{border:0;border-radius:12px;padding:7px 10px;background:#EEE8FB;font-size:13px;color:#3A4A5E}.phw{display:flex;flex-wrap:wrap;gap:8px}.phw button{border:0;border-radius:14px;padding:10px 14px;background:#DCD3F7;font-family:Jua;font-size:20px;color:#3A4A5E}.sj{font-family:inherit;font-size:13px;color:#6B9BC8;white-space:nowrap}.rgt{margin-bottom:10px;gap:6px;grid-template-columns:repeat(6,1fr)}.rgt button{font-size:15px;padding:9px 0}.wdt button.on{background:#8EC5EE;color:#fff}
 .bk .mid{flex:1;min-width:0}.bk .mid .nm{flex:none}.bkl{margin-top:4px;font-size:14px;color:var(--ink2,#556);line-height:1.4}
 .stars{display:flex;justify-content:center;gap:6px;margin-top:8px}.stars button{font-size:28px;background:none;border:0;filter:grayscale(1) opacity(.4);cursor:pointer}.stars button.on{filter:none}
 .cnt{display:flex;align-items:baseline;gap:6px}
@@ -658,10 +658,9 @@ function vToday(){const k=today(),d=S.days[k]||{s:{}},c=SUBJ.filter(s=>d.s?.[s.k
  ${todaySched(d)}
  <section class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">오늘의 공부</h2><span class="sub">${c===4?'다 했어요! 🎉':`4개 중 ${c}개 했어요`}</span></div>
  <div class="subj">${SUBJ.map(s=>`<button class="sb ${d.s?.[s.k]?'on':''} ${isRest(taskOf(s.k))&&!d.s?.[s.k]?'rest':''}" style="--c:${s.c}" data-a="subj" data-v="${s.k}"><span class="ok">✓</span><span class="e">${s.e}</span><span class="n">${s.n}</span><span class="t">${esc(taskOf(s.k)||'눌러서 체크해요')}</span></button>`).join('')}</div>
- <div class="bar" style="margin-top:14px"><i style="width:${c*25}%"></i></div></section>
+ <div class="bar" style="margin-top:14px"><i style="width:${c*25}%"></i></div>${todayWb(wb)}</section>
  ${phWords().length?`<section class="card"><h2>🔤 이번 주 파닉스 단어</h2><p class="sub" style="margin:-6px 0 10px">눌러서 듣고 소리 내서 읽어 봐요</p><div class="phw">${phWords().map(w=>`<button data-a="sayw" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div></section>`:''}
  <section class="card"><h2>오늘 기분은 어때?</h2>${m}</section>
- ${todayWb(wb)}
  ${modeNote()}`}
 const t12=t=>{if(!t)return '';const[h,m]=t.split(':').map(Number);return `${h>12?h-12:h}:${String(m).padStart(2,'0')}`};
 const tLabel=x=>x.school&&x.note?x.note:x.t&&x.t2?`${t12(x.t)}~${t12(x.t2)}`:x.t2?`~${t12(x.t2)}`:t12(x.t);
@@ -697,11 +696,11 @@ function coverImg(w,s){return coverOK(w.cover)?`<img class="cover" src="${esc(w.
 const wbFin=w=>w.total>0&&(w.done||0)>=w.total;const wbMax=w=>w.total>0?w.total:9999;
 function wbInfo(w,n){const u=w.unit||'쪽',sg=w.stage?w.stage+'단계 ':'';if(Array.isArray(w.tocp)){const t=(w.tocp.find(x=>x[0]>=n)||[])[1]||'';return (w.total>0?`전체 ${w.total}${u} 중 ${n}${u}`:`${n}${u}까지`)+(t?` · ${t}`:'')+((w.done||0)?` (지난번 ${w.done}${u}까지)`:'')}if(!(w.total>0)){const t=Array.isArray(w.toc)&&n>0?w.toc[n-1]:'';return `${sg}${n}${u}까지`+(t?` · ${t}`:'')+((w.done||0)?` (지난번 ${w.done}${u}까지)`:'')}const t=Array.isArray(w.toc)&&n>0?w.toc[n-1]:'';return `전체 ${w.total}${u} 중 ${n}${u}`+(t?` · ${t}`:'')+((w.done||0)?` (지난번 ${w.done}${u}까지)`:'')}
 function wbKey(t){t=String(t||'').replace(/\(.*?\)/g,'').trim();if(!t||isRest(t))return '';return t.split(/\s+/)[0].replace(/S$/,'')}
-function todayWb(wb){if(!Object.keys(S.wbs).length)return `<section class="card"><h2>📚 오늘 할 문제집</h2><div class="empty">아직 문제집이 없어요.<br>엄마 화면에서 넣을 수 있어요.</div></section>`;
+function todayWb(wb){if(!Object.keys(S.wbs).length)return `<div class="twb"><div class="twh">📚 오늘 할 문제집</div><p class="sub" style="margin:4px 0 0;font-size:14px">아직 문제집이 없어요. 엄마 화면에서 넣을 수 있어요.</p></div>`;
  const keys=SUBJ.map(s=>wbKey(taskOf(s.k))).filter(k=>k&&k.length>=2);
  const hit=wb.filter(([,w])=>keys.some(k=>String(w.name||'').replace(/\s/g,'').includes(k.replace(/\s/g,'')))),rest=wb.filter(x=>!hit.includes(x));
  if(!wb.length)return '';
- return `<section class="card"><h2>📚 오늘 할 문제집</h2>${hit.length?hit.map(([id,w])=>wbRow(id,w,true)).join(''):'<p class="sub" style="margin:0 0 6px">오늘은 정해진 문제집이 없어요</p>'}${rest.length?`<details class="wbmore"><summary>다른 문제집 ${rest.length}권</summary>${rest.map(([id,w])=>wbRow(id,w,true)).join('')}</details>`:''}</section>`}
+ return `<div class="twb"><div class="twh">📚 오늘 할 문제집</div>${hit.length?hit.map(([id,w])=>wbRow(id,w,true)).join(''):'<p class="sub" style="margin:0 0 6px">오늘은 정해진 문제집이 없어요</p>'}${rest.length?`<details class="wbmore"><summary>다른 문제집 ${rest.length}권</summary>${rest.map(([id,w])=>wbRow(id,w,true)).join('')}</details>`:''}</div>`}
 function wbRow(id,w,quick){const s=SC[w.subj]||SUBJ[2],known=w.total>0,p=known?Math.min(100,Math.round((w.done||0)/w.total*100)):0,fin=wbFin(w),did=w.log?.[today()];
  let eta='';if(!known)eta=w.note||'';else if(w.note)delete w.note;else if(!fin&&w.per>0){const n=Math.ceil((w.total-(w.done||0))/w.per),e=new Date();e.setDate(e.getDate()+n);eta=`이대로면 ${e.getMonth()+1}월 ${e.getDate()}일 완북!`}
  const nx=fin?'':Array.isArray(w.tocp)?(w.tocp.find(x=>x[0]>(w.done||0))||[])[1]||'':Array.isArray(w.toc)?w.toc[w.done||0]:'';
