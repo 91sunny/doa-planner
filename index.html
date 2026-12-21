@@ -362,7 +362,7 @@ const putSet=()=>put('meta/settings',S.set);
 const putCurr=()=>put('meta/curr',S.curr);
 async function pull(){if(!online()||pending>0)return;
  try{const j=await api({a:'load'});if(pending>0)return;const D=j.data||{};
-  S.days=D.days||{};S.books=D.books||{};Object.entries(D.workbooks||{}).forEach(([id,w])=>{if(fixWb(w))setTimeout(()=>put('workbooks/'+id,w),0)});S.units=D.units||{};S.curr=(D.meta||{}).curr||{};S.wbs=D.workbooks||{};const m=D.meta||{};
+  S.days=D.days||{};S.books=D.books||{};Object.entries(D.workbooks||{}).forEach(([id,w])=>{if(fixWb(w))setTimeout(()=>put('workbooks/'+id,w),0)});S.units=D.units||{};fixUnits();S.curr=(D.meta||{}).curr||{};S.wbs=D.workbooks||{};const m=D.meta||{};
   S.ham=normHam(m.hamster||{});S.set={...defSet(),...(m.settings||{}),sched:(m.settings||{}).sched||[],events:(m.settings||{}).events||[],play:{...defPlay(),...((m.settings||{}).play||{})},tasks:{...defSet().tasks,...((m.settings||{}).tasks||{})}};
   S.mode='sync';S.metaOK=true;saveLocal();render()}
  catch(e){if(e.code==='key'){try{localStorage.removeItem(KK)}catch(_){}key='';askKey(true)}else{S.mode='offline';render()}}}
@@ -673,6 +673,7 @@ function taskOf(k,wd){if(wd==null)wd=new Date().getDay();const w=(S.set.wtasks||
 const DOA_SCHED=()=>[{n:'학교',e:'🏫',days:[1,2,4],school:1,note:'5교시'},{n:'학교',e:'🏫',days:[3,5],school:1,note:'4교시'},{n:'수학·영어',e:'🧮',days:[3,5],t2:'14:50'},{n:'수학·영어',e:'🧮',days:[1,2,4],t2:'15:20'},{n:'태권도',e:'🥋',days:[1,2,3,4,5],t:'15:30',t2:'16:20'},{n:'피아노',e:'🎹',days:[1,2,3,4,5],t:'16:30',t2:'18:00'},{n:'문화센터 미술',e:'🎨',days:[6],note:'오전'},{n:'문화센터 뮤지컬',e:'🎭',days:[6],note:'오전'}].map(x=>({id:nid('s'),...x}));
 const MJW_TOC=[[23, "1. 기분을 말해요"], [41, "2. 낱말을 정확하게 읽어요"], [59, "3. 그림일기를 써요"], [77, "4. 감동을 나누어요"], [95, "5. 생각을 키워요"], [115, "6. 문장을 읽고 써요"], [131, "7. 무엇이 중요할까요"], [9999, "8. 느끼고 표현해요"]];
 const VOCA_TOC=[[17, "1주 1회 · 국어 교과서 어휘"], [23, "1주 2회 · 학교 교과서 어휘"], [29, "1주 3회 · 국어 교과서 어휘"], [35, "1주 4회 · 수학 교과서 어휘"], [39, "1주 5회 · 한자 어휘"], [42, "1주 어휘력 테스트"], [49, "2주 1회 · 국어 교과서 어휘"], [55, "2주 2회 · 사람들 교과서 어휘"], [61, "2주 3회 · 국어 교과서 어휘"], [67, "2주 4회 · 수학 교과서 어휘"], [71, "2주 5회 · 한자 어휘"], [74, "2주 어휘력 테스트"], [81, "3주 1회 · 국어 교과서 어휘"], [87, "3주 2회 · 우리나라 교과서 어휘"], [93, "3주 3회 · 국어 교과서 어휘"], [99, "3주 4회 · 수학 교과서 어휘"], [103, "3주 5회 · 한자 어휘"], [106, "3주 어휘력 테스트"], [113, "4주 1회 · 국어 교과서 어휘"], [119, "4주 2회 · 탐험 교과서 어휘"], [125, "4주 3회 · 국어 교과서 어휘"], [131, "4주 4회 · 수학 교과서 어휘"], [135, "4주 5회 · 한자 어휘"], [138, "4주 어휘력 테스트"]];
+function fixUnits(){if(!S.units)S.units={};['math','kor'].forEach(sj=>{(CURR.g1s1?.[sj]||[]).forEach((_,i)=>{const id=`g1s1-${sj}-${i}`,u=S.units[id];if(!u||!(u.st>=1)){const n={st:1,got:Math.max(1,u?.got||0)};S.units[id]=n;setTimeout(()=>put('units/'+id,n),0)}})})}
 function fixWb(w){if(w&&/어휘가 문해력이다/.test(w.name||'')&&!w.tocp){w.tocp=VOCA_TOC;w.total=138;w.per=6;delete w.note;if(!(w.done>0))w.done=106;return true}
  if(w&&/만점왕 국어 1-2/.test(w.name||'')&&!w.tocp){w.name='EBS 만점왕 국어 1-2 (개념책)';w.unit='쪽';w.per=4;if(!(w.done>0))w.done=70;delete w.toc;w.tocp=MJW_TOC;w.note='마지막 쪽수를 넣으면 진도 막대가 보여요';return true}if(w&&/소마셈 A5/.test(w.name||'')&&!(w.total>0)){w.total=83;if(!(w.done>0))w.done=62;delete w.note;return true}if(w&&/최상위 수학 S 1-2/.test(w.name||'')&&w.unit==='단원'&&!(w.done>0)){w.unit='쪽';w.total=0;w.per=3;w.done=23;delete w.toc;return true}
  if(w&&/기본\+응용 1-2/.test(w.name||'')&&w.unit==='단원'&&!(w.done>0)){w.unit='쪽';w.total=0;w.per=3;w.done=62;delete w.toc;return true}
@@ -932,7 +933,7 @@ document.addEventListener('input',ev=>{if(ev.target.id==='wbv'){const b=document
 document.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;const id=ev.target.id;if(id==='hname')A.setname();else if(id==='newbook')A.addbook();else if(id==='m-book')A.mombook();else if(id==='moodnote')A.savemood();else if(id==='fkey')A.setkey();else if(id==='wbv'){const b=document.querySelector('[data-a=wbset]');if(b)A.wbset(b.dataset.v)}});
 
 /* ---------- boot ---------- */
-loadLocal();Object.values(S.wbs).forEach(fixWb);S.ham=normHam(S.ham);try{const v=localStorage.getItem('doa-lv');if(v&&CURR[v])S.lv=v}catch(e){}
+loadLocal();Object.values(S.wbs).forEach(fixWb);if(!online())fixUnits();S.ham=normHam(S.ham);try{const v=localStorage.getItem('doa-lv');if(v&&CURR[v])S.lv=v}catch(e){}
 if(!API_URL.startsWith('https://')){S.mode='local';render(true)}
 else if(!key){S.mode='local';render(true);askKey()}
 else{render(true);pull()}
