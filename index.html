@@ -224,7 +224,7 @@ img.cover{object-fit:cover;background:var(--soft)}
 .bk{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:2px dashed var(--line)}
 .bk:first-of-type{border-top:0}
 .bk .nm{flex:1;font-family:Jua;font-size:18px}
-.sb.rest{opacity:.55}.wdt{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wdt button{border:0;border-radius:12px;padding:8px 0;background:var(--bg2,#EAF4FC);font-family:Jua;font-size:16px;color:inherit}.sj{font-family:inherit;font-size:13px;color:#6B9BC8;white-space:nowrap}.rgt{margin-bottom:10px;gap:6px;grid-template-columns:repeat(6,1fr)}.rgt button{font-size:15px;padding:9px 0}.wdt button.on{background:#8EC5EE;color:#fff}
+.sb.rest{opacity:.55}.wdt{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wdt button{border:0;border-radius:12px;padding:8px 0;background:var(--bg2,#EAF4FC);font-family:Jua;font-size:16px;color:inherit}.phw{display:flex;flex-wrap:wrap;gap:8px}.phw button{border:0;border-radius:14px;padding:10px 14px;background:#DCD3F7;font-family:Jua;font-size:20px;color:#3A4A5E}.sj{font-family:inherit;font-size:13px;color:#6B9BC8;white-space:nowrap}.rgt{margin-bottom:10px;gap:6px;grid-template-columns:repeat(6,1fr)}.rgt button{font-size:15px;padding:9px 0}.wdt button.on{background:#8EC5EE;color:#fff}
 .bk .mid{flex:1;min-width:0}.bk .mid .nm{flex:none}.bkl{margin-top:4px;font-size:14px;color:var(--ink2,#556);line-height:1.4}
 .stars{display:flex;justify-content:center;gap:6px;margin-top:8px}.stars button{font-size:28px;background:none;border:0;filter:grayscale(1) opacity(.4);cursor:pointer}.stars button.on{filter:none}
 .cnt{display:flex;align-items:baseline;gap:6px}
@@ -547,7 +547,8 @@ function clockQ(){const h=1+Math.floor(Math.random()*12),m=Math.random()<.5?0:30
  return {q:clockSVG(h,m),cls:'txt',o:opts(ans,()=>{const r=Math.random();return r<.4?lab(h,m?0:30):r<.7?lab(h%12+1,m):lab(((h+10)%12)+1,m?0:30)}).map(o=>({h:o.v,ok:o.ok}))}}
 const WORDS=[['apple','🍎'],['banana','🍌'],['cat','🐱'],['dog','🐶'],['fish','🐟'],['bird','🐦'],['car','🚗'],['bus','🚌'],['sun','☀️'],['moon','🌙'],['star','⭐'],['tree','🌳'],['flower','🌸'],['ball','⚽'],['book','📖'],['cake','🎂'],['milk','🥛'],['egg','🥚'],['rabbit','🐰'],['bear','🐻'],['pig','🐷'],['duck','🦆'],['frog','🐸'],['hat','🎩'],['shoe','👟'],['house','🏠'],['umbrella','☂️'],['snowman','⛄'],['orange','🍊'],['grapes','🍇']];
 function sayEn(w){try{const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}
-function engQ(){const a=WORDS[Math.floor(Math.random()*WORDS.length)];const o=opts(a[1],()=>WORDS[Math.floor(Math.random()*WORDS.length)][1]);
+function phWords(){return String(S.set.words||'').split(/[,\n]/).map(x=>x.trim().toLowerCase()).filter(x=>/^[a-z][a-z \-']*$/.test(x)).slice(0,40)}
+function engQ(){const P=phWords();if(P.length>=3&&Math.random()<.6){const w=P[Math.floor(Math.random()*P.length)];const o=opts(w,()=>P[Math.floor(Math.random()*P.length)]);return {q:`<button class="spk" data-say="1" aria-label="다시 듣기">🔊</button><div class="ew">어떤 단어일까?</div>`,cls:'txt',o:o.map(x=>({h:x.v,ok:x.ok})),say:()=>sayEn(w)}}const a=WORDS[Math.floor(Math.random()*WORDS.length)];const o=opts(a[1],()=>WORDS[Math.floor(Math.random()*WORDS.length)][1]);
  return {q:`<button class="spk" data-say="1" aria-label="다시 듣기">🔊</button><div class="ew">${a[0]}</div>`,cls:'pic',o:o.map(x=>({h:x.v,ok:x.ok})),say:()=>sayEn(a[0])}}
 function drawHam(c,x,y,r,dirX,fur){const f=FUR[fur]||FUR.cream;c.fillStyle=f[3];c.beginPath();c.arc(x-r*.62,y-r*.62,r*.36,0,7);c.arc(x+r*.62,y-r*.62,r*.36,0,7);c.fill();
  c.fillStyle='#F8B4C4';c.beginPath();c.arc(x-r*.62,y-r*.62,r*.18,0,7);c.arc(x+r*.62,y-r*.62,r*.18,0,7);c.fill();
@@ -655,6 +656,7 @@ function vToday(){const k=today(),d=S.days[k]||{s:{}},c=SUBJ.filter(s=>d.s?.[s.k
  <section class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">오늘의 공부</h2><span class="sub">${c===4?'다 했어요! 🎉':`4개 중 ${c}개 했어요`}</span></div>
  <div class="subj">${SUBJ.map(s=>`<button class="sb ${d.s?.[s.k]?'on':''} ${isRest(taskOf(s.k))&&!d.s?.[s.k]?'rest':''}" style="--c:${s.c}" data-a="subj" data-v="${s.k}"><span class="ok">✓</span><span class="e">${s.e}</span><span class="n">${s.n}</span><span class="t">${esc(taskOf(s.k)||'눌러서 체크해요')}</span></button>`).join('')}</div>
  <div class="bar" style="margin-top:14px"><i style="width:${c*25}%"></i></div></section>
+ ${phWords().length?`<section class="card"><h2>🔤 이번 주 파닉스 단어</h2><p class="sub" style="margin:-6px 0 10px">눌러서 듣고 소리 내서 읽어 봐요</p><div class="phw">${phWords().map(w=>`<button data-a="sayw" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div></section>`:''}
  <section class="card"><h2>오늘 기분은 어때?</h2>${m}</section>
  ${wb.length?`<section class="card"><h2>오늘 푼 문제집</h2>${wb.map(([id,w])=>wbRow(id,w,true)).join('')}</section>`:''}
  ${modeNote()}`}
@@ -662,7 +664,7 @@ const t12=t=>{if(!t)return '';const[h,m]=t.split(':').map(Number);return `${h>12
 const tLabel=x=>x.school&&x.note?x.note:x.t&&x.t2?`${t12(x.t)}~${t12(x.t2)}`:x.t2?`~${t12(x.t2)}`:t12(x.t);
 const sKey=x=>x.school?'00:00':(x.t||x.t2||'99');
 const isSch=x=>!x.school;
-const DOA_PLAN=()=>{const A={read:'책 10분',kor:'어휘 1회',math:'소마셈 2쪽',eng:'서일영어 앱 10분'},B={read:'책 10분',kor:'만점왕 4쪽',math:'기본+응용 2쪽',eng:'서일영어 앱 10분'};return {1:A,2:B,3:{...A},4:{...B},5:{read:'책 10분',kor:'쉬는 날',math:'쉬는 날',eng:'영어 동요·영상'},6:{read:'책 10분',kor:'쉬는 날',math:'최상위S 2쪽 (엄마랑)',eng:'영어 그림책 1권'},0:{read:'책 10분',kor:'눈높이 1호',math:'밀린 것 조금',eng:'영어 그림책 1권'}}};
+const DOA_PLAN=()=>{const A={read:'책 10분',kor:'어휘 1회',math:'소마셈 2쪽',eng:'파닉스 단어 복습'},B={read:'책 10분',kor:'만점왕 4쪽',math:'기본+응용 2쪽',eng:'파닉스 단어 복습'};return {1:A,2:B,3:{...A},4:{...B},5:{read:'책 10분',kor:'쉬는 날',math:'쉬는 날',eng:'영어 동요·영상'},6:{read:'책 10분',kor:'쉬는 날',math:'최상위S 2쪽 (엄마랑)',eng:'영어 그림책 1권'},0:{read:'책 10분',kor:'눈높이 1호',math:'밀린 것 조금',eng:'영어 그림책 1권'}}};
 const isRest=t=>/^쉬는/.test(t||'');
 function taskOf(k,wd){if(wd==null)wd=new Date().getDay();const w=(S.set.wtasks||{})[wd];return (w&&w[k])||S.set.tasks?.[k]||''}
 
@@ -756,6 +758,7 @@ function vMom(){if(!S.mom)return `<section class="card" style="text-align:center
  ${(()=>{const P={...defPlay(),...(S.set.play||{})},u=playInfo(),row=(k,t,v,unit)=>`<div class="prow"><span>${t}</span><div class="pst"><button data-a="playset" data-v="${k}|-1" aria-label="줄이기">−</button><b>${v}${unit}</b><button data-a="playset" data-v="${k}|1" aria-label="늘리기">+</button></div></div>`;
   return row('wd','평일 · 공부 몇 개 하면',P.wd,'개')+row('we','주말 · 공부 몇 개 하면',P.we,'개')+row('sm','공부하면 놀이 시간',P.sm,'분')+row('cm','학원 일정 다 하면',P.cm,'분')+
   `<div class="info" style="margin-top:10px">오늘: 번 시간 ${u.earned}분 · 남은 시간 ${mmss(u.remain)}</div><div class="row" style="margin-top:10px"><button class="btn sm ghost" data-a="bonusg">🎁 오늘 10분 더 주기</button></div>`})()}</section>
+ <section class="card"><h2>🔤 이번 주 파닉스 단어</h2><p class="sub" style="margin:-6px 0 8px">학원에서 배운 단어를 쉼표로 넣어 주세요. 오늘 화면에서 눌러 들을 수 있고, 놀이터 영어 게임에도 나와요.</p><textarea id="m-words" rows="2" style="width:100%" placeholder="예: ship, shop, fish, chin, chop">${esc(S.set.words||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-a="savewords">저장</button></div></section>
  <section class="card"><h2>요일별 오늘 할 일</h2><p class="sub" style="margin:-6px 0 8px">공부 버튼 아래에 작게 보여요. '쉬는 날'로 적은 과목은 놀이터 개수에서 빠져요</p><div class="wdt">${[1,2,3,4,5,6,0].map(n=>`<button class="${(S.mWd??new Date().getDay())===n?'on':''}" data-a="mwd" data-v="${n}">${'일월화수목금토'[n]}</button>`).join('')}</div>${!S.set.wtasks?`<button class="btn sm pink" data-a="preset4" style="margin:8px 0">📋 추천 요일 계획 넣기</button>`:''}${SUBJ.map(s=>`<label class="l" for="m-t-${s.k}">${s.e} ${s.n}</label><input id="m-t-${s.k}" maxlength="24" value="${esc(taskOf(s.k,S.mWd??new Date().getDay()))}" placeholder="${{read:'예: 그림책 1권',kor:'예: 받아쓰기 연습',math:'예: 익힘책 2쪽',eng:'예: 단어 5개 듣기'}[s.k]}">`).join('')}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn sm" data-a="savetasks">저장</button></div></section>
  <section class="card"><h2>학원·일정</h2><p class="sub" style="margin:-6px 0 8px">요일을 고르면 그 요일마다 오늘 화면에 보여요. 학교는 보여 주기만 하고, 학원만 체크해요</p>
  ${!(S.set.sched||[]).length?`<button class="btn sm pink" data-a="preset" style="margin-bottom:8px">📋 도아 일정 한 번에 넣기</button>`:''}
@@ -786,7 +789,7 @@ function vMom(){if(!S.mom)return `<section class="card" style="text-align:center
 function modeNote(){return S.mode==='local'?'<p class="note">지금은 이 기기에만 저장되고 있어요. <button class="x" data-a="enterkey">가족 코드 넣기</button></p>':S.mode==='offline'?'<p class="note">인터넷이 연결되면 기록이 이어져요</p>':S.mode==='sync'?'<p class="note">☁️ 엄마 폰과 기록이 이어져 있어요</p>':''}
 
 let pend=false;
-function fixSet(){if(S.set&&!S.set.fxPlan){S.set.fxPlan=1;if(!S.set.wtasks)S.set.wtasks=DOA_PLAN();putSet()}const sc=S.set&&S.set.sched;if(!sc||S.set.fxSat)return;S.set.fxSat=1;if(sc.some(x=>x.n==='피아노')&&!sc.some(x=>/문화센터/.test(x.n))){sc.push({id:nid('s'),n:'문화센터 미술',e:'🎨',days:[6],note:'오전'},{id:nid('s'),n:'문화센터 뮤지컬',e:'🎭',days:[6],note:'오전'})}putSet()}
+function fixSet(){if(S.set&&S.set.wtasks&&!S.set.fxPh){S.set.fxPh=1;Object.values(S.set.wtasks).forEach(w=>{if(w&&w.eng==='서일영어 앱 10분')w.eng='파닉스 단어 복습'});putSet()}if(S.set&&!S.set.fxPlan){S.set.fxPlan=1;if(!S.set.wtasks)S.set.wtasks=DOA_PLAN();putSet()}const sc=S.set&&S.set.sched;if(!sc||S.set.fxSat)return;S.set.fxSat=1;if(sc.some(x=>x.n==='피아노')&&!sc.some(x=>/문화센터/.test(x.n))){sc.push({id:nid('s'),n:'문화센터 미술',e:'🎨',days:[6],note:'오전'},{id:nid('s'),n:'문화센터 뮤지컬',e:'🎭',days:[6],note:'오전'})}putSet()}
 function render(force){fixSet();$('streak').textContent='🔥 '+streak()+'일';$('seeds').textContent='🌻 '+(S.ham.seeds||0);
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
  const a=document.activeElement;if(!force&&a&&a.matches('input,textarea,select')&&$('main').contains(a)){pend=true;return}
@@ -860,6 +863,8 @@ const A={
  savemsg(){S.set.msg=$('m-msg').value.trim();putSet();toast('저장했어요');render(true)},
  savetasks(){const wd=S.mWd??new Date().getDay();S.set.wtasks=S.set.wtasks||{};S.set.wtasks[wd]=Object.fromEntries(SUBJ.map(s=>[s.k,$('m-t-'+s.k).value.trim()]));putSet();toast(`${'일월화수목금토'[wd]}요일 할 일을 저장했어요`);render(true)},
  mwd(v){S.mWd=+v;render(true)},
+ savewords(){S.set.words=$('m-words').value.trim();putSet();toast(phWords().length?`단어 ${phWords().length}개를 넣었어요`:'단어를 지웠어요');render(true)},
+ sayw(v){sayEn(v)},
  recg(v){S.recG=+v;S.recN=60;render(true)},
  recmore(){S.recN=(S.recN||60)+60;render()},
  preset4(){S.set.wtasks=DOA_PLAN();putSet();toast('요일 계획을 넣었어요');render(true)},
