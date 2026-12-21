@@ -695,6 +695,10 @@ function todaySched(d){const wd=new Date().getDay();const L=(S.set.sched||[]).fi
  return eventsCard()+`<section class="card"><h2>오늘 일정</h2>${L.map(x=>{if(x.school)return `<div class="sch info"><span class="se">${esc(x.e)}</span><span class="sn">${esc(x.n)}</span><span class="st">${esc(tLabel(x))}</span></div>`;const ok=d.sc?.[x.id];return `<button class="sch ${ok?'on':''}" data-a="schdo" data-v="${esc(x.id)}"><span class="se">${esc(x.e)}</span><span class="st">${esc(tLabel(x))}</span><span class="sn">${esc(x.n)}</span><span class="sk">${ok?'다녀왔어요 ✓':'다녀오면 눌러요'}</span></button>`}).join('')}</section>`}
 function coverImg(w,s){return coverOK(w.cover)?`<img class="cover" src="${esc(w.cover)}" alt="" onerror="this.outerHTML='<div class=&quot;cover&quot; style=&quot;--c:${s.c}&quot;>${s.e}</div>'">`:`<div class="cover" style="--c:${s.c}">${ico(s.k,52)||s.e}</div>`}
 const wbFin=w=>w.total>0&&(w.done||0)>=w.total;const wbMax=w=>w.total>0?w.total:9999;
+function isJ(w){return (w.unit||'쪽')==='쪽'}
+function wbFrom(w){return (w.done||0)-(w.log?.[today()]||0)}
+function jTo(w,j){return Math.min(wbMax(w),wbFrom(w)+2*j)}
+function wbInfoJ(w,j){const to=jTo(w,j);return (j>0?wbInfo(w,to).replace(/\s*\(지난번[^)]*\)/,''):'아직 안 풀었어요')+` (어제까지 ${wbFrom(w)}쪽)`}
 function wbInfoD(w,n){let b=wbInfo(w,n);if((w.unit||'쪽')==='쪽'){const from=(w.done||0)-(w.log?.[today()]||0),d=n-from;if(d>0)b+=` · 오늘 ${Math.ceil(d/2)}장 (${d}쪽)`}return b}
 function wbInfo(w,n){const u=w.unit||'쪽',sg=w.stage?w.stage+'단계 ':'';if(Array.isArray(w.tocp)){const t=(w.tocp.find(x=>x[0]>=n)||[])[1]||'';return (w.total>0?`전체 ${w.total}${u} 중 ${n}${u}`:`${n}${u}까지`)+(t?` · ${t}`:'')+((w.done||0)?` (지난번 ${w.done}${u}까지)`:'')}if(!(w.total>0)){const t=Array.isArray(w.toc)&&n>0?w.toc[n-1]:'';return `${sg}${n}${u}까지`+(t?` · ${t}`:'')+((w.done||0)?` (지난번 ${w.done}${u}까지)`:'')}const t=Array.isArray(w.toc)&&n>0?w.toc[n-1]:'';return `전체 ${w.total}${u} 중 ${n}${u}`+(t?` · ${t}`:'')+((w.done||0)?` (지난번 ${w.done}${u}까지)`:'')}
 function wbKey(t){t=String(t||'').replace(/\(.*?\)/g,'').trim();if(!t||isRest(t))return '';return t.split(/\s+/)[0].replace(/S$/,'')}
@@ -840,18 +844,22 @@ const A={
  mood(v){S.pickMood=v;render(true)},
  editmood(){const d=S.days[today()];S.editMood=true;S.pickMood=d?.mood||null;S.draft=d?.note||'';render(true)},
  savemood(v,ev){const k=today(),d=dayOf(k);d.mood=S.pickMood;d.note=($('moodnote')?.value||'').trim();if(!d.moodSeed){d.moodSeed=true;addSeeds(1,ev)}putDay(k);S.pickMood=null;S.draft='';S.editMood=false;toast('기분을 남겼어요');render(true)},
- wbdo(id){const w=S.wbs[id];if(!w)return;const u=w.unit||'쪽',prev=w.done||0,start=Math.min(wbMax(w),w.log?.[today()]!=null?prev:prev+(w.per||1));
+ wbdo(id){const w=S.wbs[id];if(!w)return;if(isJ(w)){const lg=w.log?.[today()],j0=lg!=null?Math.ceil(lg/2):Math.max(1,Math.ceil((w.per||2)/2));const mx=Math.max(1,Math.ceil((wbMax(w)-wbFrom(w))/2));S.wbJ=1;
+  dialog(`<div class="big">📗</div><h2>${esc(w.name)}</h2><p class="sub">오늘 몇 장 풀었어?</p>
+  <div class="stepper"><button data-a="wbstep" data-v="${id}|-1" aria-label="한 장 빼기">−</button><input id="wbv" type="number" inputmode="numeric" min="0" max="${mx}" value="${Math.min(j0,mx)}"><button data-a="wbstep" data-v="${id}|1" aria-label="한 장 더하기">+</button></div><p class="sub" style="margin:2px 0 0;font-size:13px">1장 = 2쪽</p>
+  <p class="sub" id="wbinfo" style="margin:6px 0 14px">${esc(wbInfoJ(w,Math.min(j0,mx)))}</p>
+  <div class="row" style="justify-content:center"><button class="btn ghost" data-a="close">취소</button><button class="btn" data-a="wbset" data-v="${id}">저장</button></div>`);return}S.wbJ=0;const u=w.unit||'쪽',prev=w.done||0,start=Math.min(wbMax(w),w.log?.[today()]!=null?prev:prev+(w.per||1));
   dialog(`<div class="big">📗</div><h2>${esc(w.name)}</h2><p class="sub">오늘 몇 ${esc(u)}까지 풀었어?</p>
   <div class="stepper"><button data-a="wbstep" data-v="${id}|-1" aria-label="하나 빼기">−</button><input id="wbv" type="number" inputmode="numeric" min="0" max="${wbMax(w)}" value="${start}"><button data-a="wbstep" data-v="${id}|1" aria-label="하나 더하기">+</button></div>
   <p class="sub" id="wbinfo" style="margin:6px 0 14px">${esc(wbInfoD(w,start))}</p>
   <div class="row" style="justify-content:center"><button class="btn ghost" data-a="close">취소</button><button class="btn" data-a="wbset" data-v="${id}">저장</button></div>`)},
- wbstep(v){const[id,d]=v.split('|');const w=S.wbs[id],e=$('wbv');if(!w||!e)return;const n=Math.max(0,Math.min(wbMax(w),(parseInt(e.value,10)||0)+(+d)));e.value=n;$('wbinfo').textContent=wbInfoD(w,n)},
- wbset(id,ev){const w=S.wbs[id];if(!w)return;const k=today();let v=parseInt($('wbv').value,10);if(!(v>=0)){toast('숫자를 넣어 주세요');return}v=Math.min(v,wbMax(w));
+ wbstep(v){const[id,d]=v.split('|');const w=S.wbs[id],e=$('wbv');if(!w||!e)return;if(S.wbJ){const mx=+e.max||99,j=Math.max(0,Math.min(mx,(parseInt(e.value,10)||0)+(+d)));e.value=j;$('wbinfo').textContent=wbInfoJ(w,j);return}const n=Math.max(0,Math.min(wbMax(w),(parseInt(e.value,10)||0)+(+d)));e.value=n;$('wbinfo').textContent=wbInfoD(w,n)},
+ wbset(id,ev){const w=S.wbs[id];if(!w)return;const k=today();let v=parseInt($('wbv').value,10);if(!(v>=0)){toast('숫자를 넣어 주세요');return}if(S.wbJ)v=jTo(w,v);v=Math.min(v,wbMax(w));
   const prev=w.done||0;w.log=w.log||{};const first=w.log[k]==null;w.done=v;w.log[k]=(w.log[k]||0)+(v-prev);closeDlg();
   if(first&&v>prev)addSeeds(1,ev);
   if(w.total>0&&v>=w.total&&!w.fin){w.fin=k;addSeeds(5);put('workbooks/'+id,w);render();celebrate('🏆','완북했어요!',`「${w.name}」을 끝까지 풀었어요. 해바라기씨 5개 선물!`);return}
   if(!wbFin(w)&&w.fin)delete w.fin;
-  put('workbooks/'+id,w);toast(`${v}${w.unit||'쪽'}까지 저장했어요`+((w.unit||'쪽')==='쪽'&&w.log[k]>0?` · 오늘 ${Math.ceil(w.log[k]/2)}장`:''));render()},
+  put('workbooks/'+id,w);toast(isJ(w)?`오늘 ${Math.ceil(Math.max(0,w.log[k])/2)}장 · ${v}쪽까지 저장했어요`:`${v}${w.unit||'쪽'}까지 저장했어요`);render()},
  shelf(v){S.shelf=v;render(true)},
  lv(v){S.lv=v;try{localStorage.setItem('doa-lv',v)}catch(e){}render(true)},
  unit(v,ev){const[sj,i,k]=v.split('-');const id=`${S.lv}-${sj}-${i}`;const u=S.units[id]||(S.units[id]={st:0,got:0});u.st=+k;
@@ -937,7 +945,7 @@ document.addEventListener('click',ev=>{
  const h=S.deco?null:ev.target.closest('.hero .hm,#roomsvg [data-ri=ham]');if(h){if(h.closest('#roomsvg')){const b=h.querySelector('.hb');b.classList.remove('hop');void b.getBBox();b.classList.add('hop');hamSay(hamLine());return}h.classList.remove('hop');void h.getBBox?.();h.classList.add('hop');if(S.tab==='today'&&!S.set.msg){const bb=document.querySelector('.bub');if(bb)bb.innerHTML=`<b>${esc(S.ham.name||'햄스터')}</b>${esc(hamLine())}`}else toast(hamLine())}
 });
 document.addEventListener('change',ev=>{if(ev.target.id==='c-sel'){S.cEdit=ev.target.value;render(true)}});
-document.addEventListener('input',ev=>{if(ev.target.id==='wbv'){const b=document.querySelector('[data-a=wbset]'),w=b&&S.wbs[b.dataset.v];if(w)$('wbinfo').textContent=wbInfoD(w,Math.min(wbMax(w),parseInt(ev.target.value,10)||0))}if(ev.target.id==='moodnote')S.draft=ev.target.value});
+document.addEventListener('input',ev=>{if(ev.target.id==='wbv'){const b=document.querySelector('[data-a=wbset]'),w=b&&S.wbs[b.dataset.v];if(w&&S.wbJ){$('wbinfo').textContent=wbInfoJ(w,Math.max(0,parseInt(ev.target.value,10)||0))}else if(w)$('wbinfo').textContent=wbInfoD(w,Math.min(wbMax(w),parseInt(ev.target.value,10)||0))}if(ev.target.id==='moodnote')S.draft=ev.target.value});
 document.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;const id=ev.target.id;if(id==='hname')A.setname();else if(id==='newbook')A.addbook();else if(id==='m-book')A.mombook();else if(id==='moodnote')A.savemood();else if(id==='fkey')A.setkey();else if(id==='wbv'){const b=document.querySelector('[data-a=wbset]');if(b)A.wbset(b.dataset.v)}});
 
 /* ---------- boot ---------- */
