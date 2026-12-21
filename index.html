@@ -224,7 +224,7 @@ img.cover{object-fit:cover;background:var(--soft)}
 .bk{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:2px dashed var(--line)}
 .bk:first-of-type{border-top:0}
 .bk .nm{flex:1;font-family:Jua;font-size:18px}
-.sb.rest{opacity:.55}.wdt{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wdt button{border:0;border-radius:12px;padding:8px 0;background:var(--bg2,#EAF4FC);font-family:Jua;font-size:16px;color:inherit}.twb{margin-top:18px}.twh{font-family:Jua;font-size:18px;margin-bottom:2px}.wbmore{margin-top:8px}.wbmore summary{cursor:pointer;color:#6B7A90;font-size:14px;padding:8px 0}.tip{background:#F1EDFC;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}.phs{display:flex;flex-wrap:wrap;gap:6px}.phs button{border:0;border-radius:12px;padding:7px 10px;background:#EEE8FB;font-size:13px;color:#3A4A5E}.phw{display:flex;flex-wrap:wrap;gap:8px}.phw button{border:0;border-radius:14px;padding:10px 14px;background:#DCD3F7;font-family:Jua;font-size:20px;color:#3A4A5E}.sj{font-family:inherit;font-size:13px;color:#6B9BC8;white-space:nowrap}.rgt{margin-bottom:10px;gap:6px;grid-template-columns:repeat(6,1fr)}.rgt button{font-size:15px;padding:9px 0}.wdt button.on{background:#8EC5EE;color:#fff}
+.sb.rest{opacity:.55}.wdt{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wdt button{border:0;border-radius:12px;padding:8px 0;background:var(--bg2,#EAF4FC);font-family:Jua;font-size:16px;color:inherit}.subj4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.s4{position:relative;border:0;border-radius:18px;padding:10px 4px 8px;background:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px;color:inherit;transition:transform .15s}.s4:active{transform:scale(.95)}.s4 .e{font-size:26px;line-height:1}.s4 .n{font-family:Jua;font-size:17px}.s4.on{background:var(--c)}.s4.sel{box-shadow:0 0 0 3px #7FB6E6}.s4.rest{opacity:.55}.s4 .ck{position:absolute;top:4px;right:6px;font-family:Jua;font-size:14px;color:#3A4A5E}.spanel{margin-top:12px;border-radius:18px;padding:14px;background:color-mix(in srgb,var(--c) 35%,transparent)}.spanel .wb{background:transparent}.twb{margin-top:18px}.twh{font-family:Jua;font-size:18px;margin-bottom:2px}.wbmore{margin-top:8px}.wbmore summary{cursor:pointer;color:#6B7A90;font-size:14px;padding:8px 0}.tip{background:#F1EDFC;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}.phs{display:flex;flex-wrap:wrap;gap:6px}.phs button{border:0;border-radius:12px;padding:7px 10px;background:#EEE8FB;font-size:13px;color:#3A4A5E}.phw{display:flex;flex-wrap:wrap;gap:8px}.phw button{border:0;border-radius:14px;padding:10px 14px;background:#DCD3F7;font-family:Jua;font-size:20px;color:#3A4A5E}.sj{font-family:inherit;font-size:13px;color:#6B9BC8;white-space:nowrap}.rgt{margin-bottom:10px;gap:6px;grid-template-columns:repeat(6,1fr)}.rgt button{font-size:15px;padding:9px 0}.wdt button.on{background:#8EC5EE;color:#fff}
 .bk .mid{flex:1;min-width:0}.bk .mid .nm{flex:none}.bkl{margin-top:4px;font-size:14px;color:var(--ink2,#556);line-height:1.4}
 .stars{display:flex;justify-content:center;gap:6px;margin-top:8px}.stars button{font-size:28px;background:none;border:0;filter:grayscale(1) opacity(.4);cursor:pointer}.stars button.on{filter:none}
 .cnt{display:flex;align-items:baseline;gap:6px}
@@ -657,9 +657,7 @@ function vToday(){const k=today(),d=S.days[k]||{s:{}},c=SUBJ.filter(s=>d.s?.[s.k
  return `<section class="card hero"><div>${hamSVG(S.ham)}</div><div><div class="hello j">${KIDNAME}야, 안녕!</div><div class="bub">${msg}</div><div class="sub" style="margin-top:8px">${now.getMonth()+1}월 ${now.getDate()}일 ${'일월화수목금토'[now.getDay()]}요일</div></div></section>
  ${todaySched(d)}
  <section class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">오늘의 공부</h2><span class="sub">${c===4?'다 했어요! 🎉':`4개 중 ${c}개 했어요`}</span></div>
- <div class="subj">${SUBJ.map(s=>`<button class="sb ${d.s?.[s.k]?'on':''} ${isRest(taskOf(s.k))&&!d.s?.[s.k]?'rest':''}" style="--c:${s.c}" data-a="subj" data-v="${s.k}"><span class="ok">✓</span><span class="e">${s.e}</span><span class="n">${s.n}</span><span class="t">${esc(taskOf(s.k)||'눌러서 체크해요')}</span></button>`).join('')}</div>
- <div class="bar" style="margin-top:14px"><i style="width:${c*25}%"></i></div>${todayWb(wb)}</section>
- ${phWords().length?`<section class="card"><h2>🔤 이번 주 파닉스 단어</h2><p class="sub" style="margin:-6px 0 10px">눌러서 듣고 소리 내서 읽어 봐요</p><div class="phw">${phWords().map(w=>`<button data-a="sayw" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div></section>`:''}
+ ${studyBox(d,wb)}</section>
  <section class="card"><h2>오늘 기분은 어때?</h2>${m}</section>
  ${modeNote()}`}
 const t12=t=>{if(!t)return '';const[h,m]=t.split(':').map(Number);return `${h>12?h-12:h}:${String(m).padStart(2,'0')}`};
@@ -696,6 +694,17 @@ function coverImg(w,s){return coverOK(w.cover)?`<img class="cover" src="${esc(w.
 const wbFin=w=>w.total>0&&(w.done||0)>=w.total;const wbMax=w=>w.total>0?w.total:9999;
 function wbInfo(w,n){const u=w.unit||'쪽',sg=w.stage?w.stage+'단계 ':'';if(Array.isArray(w.tocp)){const t=(w.tocp.find(x=>x[0]>=n)||[])[1]||'';return (w.total>0?`전체 ${w.total}${u} 중 ${n}${u}`:`${n}${u}까지`)+(t?` · ${t}`:'')+((w.done||0)?` (지난번 ${w.done}${u}까지)`:'')}if(!(w.total>0)){const t=Array.isArray(w.toc)&&n>0?w.toc[n-1]:'';return `${sg}${n}${u}까지`+(t?` · ${t}`:'')+((w.done||0)?` (지난번 ${w.done}${u}까지)`:'')}const t=Array.isArray(w.toc)&&n>0?w.toc[n-1]:'';return `전체 ${w.total}${u} 중 ${n}${u}`+(t?` · ${t}`:'')+((w.done||0)?` (지난번 ${w.done}${u}까지)`:'')}
 function wbKey(t){t=String(t||'').replace(/\(.*?\)/g,'').trim();if(!t||isRest(t))return '';return t.split(/\s+/)[0].replace(/S$/,'')}
+const ORD=['kor','math','eng','read'];
+function studyBox(d,wb){const sel=S.pSel||ORD.find(k=>!d.s?.[k]&&!isRest(taskOf(k)))||'kor',sj=SUBJ.find(x=>x.k===sel),on=!!d.s?.[sel],task=taskOf(sel);
+ const row=`<div class="subj4">${ORD.map(k=>{const x=SUBJ.find(y=>y.k===k);return `<button class="s4 ${d.s?.[k]?'on':''} ${sel===k?'sel':''} ${isRest(taskOf(k))&&!d.s?.[k]?'rest':''}" style="--c:${x.c}" data-a="psel" data-v="${k}"><span class="e">${x.e}</span><span class="n">${x.n}</span><span class="ck">${d.s?.[k]?'✓':''}</span></button>`}).join('')}</div>`;
+ const mine=wb.filter(([,w])=>w.subj===sel),keys=[wbKey(task)].filter(k=>k&&k.length>=2),hit=mine.filter(([,w])=>keys.some(k=>String(w.name||'').replace(/\s/g,'').includes(k.replace(/\s/g,'')))),rest=mine.filter(x=>!hit.includes(x));
+ let body='';
+ if(sel==='eng'&&phWords().length)body+=`<div class="sub" style="margin:10px 0 6px">🔤 이번 주 파닉스 단어 · 눌러서 듣고 읽어 봐요</div><div class="phw">${phWords().map(w=>`<button data-a="sayw" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+ if(sel==='read'){const rd=Object.entries(S.books).filter(([,b])=>b.status!=='done').slice(0,3);body+=rd.length?`<div class="sub" style="margin:10px 0 2px">읽고 있는 책</div>${rd.map(([id,b])=>`<div class="rb"><span style="font-size:22px">📘</span><div class="mid"><div class="nm">${esc(b.title)}</div></div><button class="btn sm" data-a="bookdone" data-v="${id}">다 읽었어요</button></div>`).join('')}`:`<p class="sub" style="margin:10px 0 0;font-size:14px">책장에서 읽을 책을 넣으면 여기에 보여요</p>`}
+ if(hit.length)body+=hit.map(([id,w])=>wbRow(id,w,true)).join('');
+ else if(sel!=='read'&&sel!=='eng'&&!mine.length&&!Object.keys(S.wbs).length)body+=`<p class="sub" style="margin:10px 0 0;font-size:14px">아직 문제집이 없어요. 엄마 화면에서 넣을 수 있어요.</p>`;
+ if(rest.length)body+=`<details class="wbmore"><summary>다른 ${sj.n} 문제집 ${rest.length}권</summary>${rest.map(([id,w])=>wbRow(id,w,true)).join('')}</details>`;
+ return row+`<div class="spanel" style="--c:${sj.c}"><div class="row" style="justify-content:space-between;gap:8px"><div><div class="j" style="font-size:20px">${sj.e} ${sj.n}</div><div class="sub" style="font-size:14px">${esc(task||'오늘 할 것을 정해 보세요')}</div></div><button class="btn sm ${on?'ghost':'pink'}" data-a="subj" data-v="${sel}">${on?'✓ 했어요':'다 했어요'}</button></div>${body}</div>`}
 function todayWb(wb){if(!Object.keys(S.wbs).length)return `<div class="twb"><div class="twh">📚 오늘 할 문제집</div><p class="sub" style="margin:4px 0 0;font-size:14px">아직 문제집이 없어요. 엄마 화면에서 넣을 수 있어요.</p></div>`;
  const keys=SUBJ.map(s=>wbKey(taskOf(s.k))).filter(k=>k&&k.length>=2);
  const hit=wb.filter(([,w])=>keys.some(k=>String(w.name||'').replace(/\s/g,'').includes(k.replace(/\s/g,'')))),rest=wb.filter(x=>!hit.includes(x));
@@ -875,6 +884,7 @@ const A={
  sayw(v){sayEn(v)},
  phauto(v){if(v==='on')S.set.phAuto={i:0,wk:monKey()};else{S.set.words=phWords().join(', ');delete S.set.phAuto}putSet();render(true)},
  phset(v){const x=PH_SETS[+v];if(!x)return;$('m-words').value=x[1];toast(`${x[0]} 단어를 채웠어요. 저장을 눌러 주세요`)},
+ psel(v){S.pSel=v;render()},
  recg(v){S.recG=+v;S.recN=60;render(true)},
  recmore(){S.recN=(S.recN||60)+60;render()},
  preset4(){S.set.wtasks=DOA_PLAN();putSet();toast('요일 계획을 넣었어요');render(true)},
