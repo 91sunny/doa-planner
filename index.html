@@ -291,7 +291,7 @@ const today=()=>dk(new Date());
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- storage (구글 시트) ---------- */
-const API_URL='__API_URL__';
+const API_URL='https://script.google.com/macros/s/AKfycbwmbwFMnHhvnuohS1d1rFZlGxsNdIErCLmczeMTnY_7Po8gTbogLuPFY-UAhT1lKFXV/exec';
 const KK='doa-family-key';
 let key='';try{key=localStorage.getItem(KK)||''}catch(e){}
 let pending=0;const q={};
